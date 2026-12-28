@@ -3,15 +3,37 @@ set -euo pipefail
 
 BASE_REF="${1:-HEAD}"
 ALLOWLIST_FILE=".naming-allowlist"
+CODE_FILES=('*.py' '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.sql')
 
-# Collect added code lines only (strip leading '+')
-diff_lines="$(git diff --unified=0 "$BASE_REF" -- \
-  '*.py' '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.sql' \
-  | grep -E '^\+[^+]' \
-  | sed 's/^+//' \
-  | grep -vE '^\s*(#|//|/\*|\*|--)' || true)"
+# Check the whole repository, whichever folder this runs from
+if ! repo_root="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+  echo "Not inside a git repository; nothing was checked." >&2
+  exit 2
+fi
+cd "$repo_root"
 
-if [[ -z "$diff_lines" ]]; then
+if ! git rev-parse --quiet --verify "$BASE_REF^{tree}" >/dev/null; then
+  echo "Unknown base ref '$BASE_REF'; nothing was checked." >&2
+  exit 2
+fi
+
+# Lines added since the base ref (leading '+' stripped)
+changed_lines() {
+  git diff --no-ext-diff --no-color --unified=0 "$BASE_REF" -- "${CODE_FILES[@]}" \
+    | grep -E '^\+[^+]' \
+    | sed 's/^+//' || true
+}
+
+# Every line of new files that git doesn't track yet
+untracked_lines() {
+  git ls-files -z --others --exclude-standard -- "${CODE_FILES[@]}" \
+    | xargs -0 grep -h -- '' /dev/null || true
+}
+
+# Collect added code lines only (skip whole-line comments)
+added_lines="$({ changed_lines; untracked_lines; } | grep -vE '^\s*(#|//|/\*|\*|--)' || true)"
+
+if [[ -z "$added_lines" ]]; then
   exit 0
 fi
 
@@ -19,12 +41,12 @@ fi
 # 1. Trailing Of / For (camel/Pascal or snake_case)
 # 2. Leading of / for + Upper or underscore
 # 3. Generic placeholder + Of/For
-PATTERN='(\b[a-z][a-zA-Z0-9]*(Of|For)\b|\b[a-z][a-z0-9_]*_(of|for)\b|\b(of|for)[A-Z][A-Za-z0-9]*\b|\b(of|for)_[a-z0-9_]+\b|\b(thing|item|data|obj|val|foo|bar)(Of|For|_of|_for)\b)'
+PATTERN='(\b[A-Za-z][a-zA-Z0-9]*(Of|For)\b|\b[a-z][a-z0-9_]*_(of|for)\b|\b(of|for)[A-Z][A-Za-z0-9]*\b|\b(of|for)_[a-z0-9_]+\b|\b(thing|item|data|obj|val|foo|bar)(Of|For|_of|_for)\b)'
 
 # Built-in exemptions (e.g., JSX htmlFor, JS/TS operators & stdlib)
-DEFAULT_ALLOW='^(htmlFor|indexOf|lastIndexOf|valueOf|keyof|typeof|instanceof|isPrototypeOf|hasOwnProperty)$'
+DEFAULT_ALLOW='^(htmlFor|forEach|indexOf|lastIndexOf|valueOf|keyof|typeof|instanceof|isPrototypeOf|hasOwnProperty)$'
 
-matches="$(echo "$diff_lines" | grep -oE "$PATTERN" | sort -u || true)"
+matches="$(echo "$added_lines" | grep -oE "$PATTERN" | sort -u || true)"
 
 violations=""
 while IFS= read -r token; do
@@ -32,7 +54,8 @@ while IFS= read -r token; do
   if [[ "$token" =~ $DEFAULT_ALLOW ]]; then
     continue
   fi
-  if [[ -f "$ALLOWLIST_FILE" ]] && grep -qxF "$token" "$ALLOWLIST_FILE"; then
+  # Each allowlist line is an exact name or a regex for the whole name
+  if [[ -f "$ALLOWLIST_FILE" ]] && grep -qxE -f "$ALLOWLIST_FILE" <<< "$token"; then
     continue
   fi
   violations+="${token}"$'\n'
