@@ -1,48 +1,38 @@
 ---
 name: naming-hygiene
-description: Reject identifiers with orphaned or generic-noun Of/For stubs (handlerFor, forRequest, thingOf) while keeping complete names like HandlerForRequest. Use when naming, renaming or refactoring identifiers, reviewing names, or finalizing a code diff.
+description: Complete names for identifiers built on Of/For (HandlerForRequest, not handlerFor). Use when naming or renaming an identifier, or before finalizing a code diff.
 ---
 
-# Naming Hygiene: Orphaned `Of` / `For`
+# Naming Hygiene
 
-Complete prepositional identifiers (e.g., `HandlerForRequest`, `RetryPolicyForWebhook`, `config_for_tenant`) are **allowed**.
-Reject only **orphaned** prepositions or **empty-noun stubs** where the object is missing or collapsed into a placeholder.
+A **complete** name carries both sides of its preposition: the role before `Of`/`For` and the object after it, as in `HandlerForRequest` or `config_for_tenant`. An **orphan** has lost a side, or fills it with a placeholder.
 
-## Disallowed Patterns
+## Complete an orphan
 
-1. **Trailing orphan (`Of` / `For` at the end of an identifier):**
-   - Camel/Pascal: `handlerFor`, `clientOf`, `queryFor`, `ownerOf`, `parentOf`
-   - Snake: `handler_for`, `client_of`, `query_for`, `owner_of`
-2. **Leading orphan (`of` / `for` at the start without an owning role):**
-   - Camel: `forRequest`, `ofUser`, `ofNode`
-   - Snake: `for_request`, `of_user`, `of_node`
-3. **Generic-head + preposition:**
-   - `thingOf`, `itemFor`, `dataOf`, `objFor`, `valOf`, `fooFor`, `barOf`
-   - `thing_of`, `item_for`, `data_of`, `obj_for`
+Name the missing side, or name the thing directly:
 
-## Allowed Patterns
+| Orphan | Missing | Complete |
+| --- | --- | --- |
+| `handlerFor` | the object | `requestHandler`, `HandlerForRequest` |
+| `ownerOf` (a value) | the object | `ownerId` |
+| `forRequest` | the role | `requestContext`, `buildRequest` |
+| `thingOf`, `item_for` | a real noun | `orderItem`, `webhook_payload` |
 
-- Complete object-qualified names: `HandlerForRequest`, `RetryPolicyForWebhook`, `config_for_tenant`, `hash_of_payload`
-- Language, stdlib, and framework keywords/props: `htmlFor`, `keyof`, `typeof`, `instanceof`, `Array.of`, `Set.of`
-- Explicit entries listed in `.naming-allowlist` (one regex or exact identifier per line)
+Rename the definition and every use together, so only the complete name remains. Renames that drop a type or parameter suffix are where orphans usually appear: `handlerForRequest` cut to `handlerFor`.
 
-## Rewrite Rules
+## Exceptions
 
-When you encounter or are about to introduce a disallowed name:
+- **Member functions** may end in `Of`/`For`: methods, and class properties whose value is a function. The receiver and argument complete the name at the call, as in `registry.ownerOf(tokenId)`. A member that holds data is still an orphan: `ownerOf: string` becomes `ownerId`.
+- **Names someone else defines**, such as a library's API or schema.org's `worksFor`, stay as they are. If the check flags one, add it to `.naming-allowlist` in the repository root: one exact name or regex per line.
 
-- **Supply the missing noun/role** instead of dropping the preposition into a stub:
-  - `handlerFor` → `requestHandler` (or `HandlerForRequest` if the role requires it)
-  - `ownerOf` → `ownerId` / `getOwner`
-  - `forRequest` → `requestContext` / `buildRequest`
-  - `thingOf` / `itemFor` → name the actual domain entity (`orderItem`, `webhookPayload`)
-- **Audit half-refactors:** When removing a parameter or type suffix during a rename, verify the remaining identifier does not end in `Of`, `For`, `_of`, or `_for`.
+## Check the diff
 
-## Verification
-
-The check is bundled with this skill. Before finalizing a diff, run it from the root of the repository being checked, replacing `<skill-dir>` with the directory that contains this `SKILL.md` (for example `.claude/skills/naming-hygiene`, or `~/.claude/skills/naming-hygiene` for a global install):
+Run the bundled script from inside the repository being checked, where `<skill-dir>` is the folder holding this `SKILL.md`:
 
 ```bash
 bash <skill-dir>/scripts/check-orphan-prepositions.sh
 ```
 
-Fix any flagged newly added identifiers in place; do not leave compatibility aliases or `TODO` renames.
+It covers uncommitted changes. For committed work, pass a base ref: `"$(git merge-base HEAD origin/main)"`.
+
+The diff is done when the check exits 0. Exit 1 lists the orphans to complete. Exit 2 means nothing was checked, so fix the cause and run it again. The check reads one line at a time and can flag a member function it doesn't recognize; allowlist that name.

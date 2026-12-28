@@ -37,16 +37,36 @@ if [[ -z "$added_lines" ]]; then
   exit 0
 fi
 
-# Orphaned / generic-head patterns:
-# 1. Trailing Of / For (camel/Pascal or snake_case)
-# 2. Leading of / for + Upper or underscore
-# 3. Generic placeholder + Of/For
-PATTERN='(\b[A-Za-z][a-zA-Z0-9]*(Of|For)\b|\b[a-z][a-z0-9_]*_(of|for)\b|\b(of|for)[A-Z][A-Za-z0-9]*\b|\b(of|for)_[a-z0-9_]+\b|\b(thing|item|data|obj|val|foo|bar)(Of|For|_of|_for)\b)'
+# Trailing Of / For (camel/Pascal or snake_case)
+TRAILING='\b[A-Za-z][a-zA-Z0-9]*(Of|For)\b|\b[a-z][a-z0-9_]*_(of|for)\b'
+# Leading of / for + Upper or underscore, or a generic placeholder + Of/For
+LEADING_OR_GENERIC='\b(of|for)[A-Z][A-Za-z0-9]*\b|\b(of|for)_[a-z0-9_]+\b|\b(thing|item|data|obj|val|foo|bar)(Of|For|_of|_for)\b'
+
+# Member functions may end in Of / For: their receiver and argument complete the
+# name, as in registry.ownerOf(tokenId). This drops those names line by line.
+# A bare call that starts a line looks like a method, so it is dropped too; the
+# function's own definition is still checked.
+drop_member_functions() {
+  local s='[[:space:]]*'
+  local name='([A-Za-z][A-Za-z0-9]*(Of|For)|[a-z][a-z0-9_]*_(of|for))'
+  local start="^(${s}((public|private|protected|static|abstract|override|readonly|declare|async)[[:space:]]+)*[*#]?)"
+  local function_value="(async[[:space:]]+)?(function|<|\\(${s}\$|\\(.*=>|[A-Za-z_\$][A-Za-z0-9_\$]*${s}=>)"
+  sed -E \
+    -e "s/\\.${name}(<[^()]*>)?\\(/.(/g" \
+    -e "s/${start}${name}([?]?(<[^()]*>)?\\()/\\1\\7/" \
+    -e "s/${start}${name}([?!]?${s}(:[^=]*)?=${s}${function_value})/\\1\\7/" \
+    -e "s/${start}${name}([?!]?${s}:${s}${function_value})/\\1\\7/" \
+    -e "s/^([[:space:]]+(async[[:space:]]+)?def[[:space:]]+)${name}\\(/\\1(/" \
+    -e "s/^([[:space:]]+)${name}(${s}:${s}Callable)/\\1\\5/"
+}
 
 # Built-in exemptions (e.g., JSX htmlFor, JS/TS operators & stdlib)
 DEFAULT_ALLOW='^(htmlFor|forEach|indexOf|lastIndexOf|valueOf|keyof|typeof|instanceof|isPrototypeOf|hasOwnProperty)$'
 
-matches="$(echo "$added_lines" | grep -oE "$PATTERN" | sort -u || true)"
+matches="$({
+  grep -oE "$LEADING_OR_GENERIC" <<< "$added_lines" || true
+  drop_member_functions <<< "$added_lines" | grep -oE "$TRAILING" || true
+} | sort -u)"
 
 violations=""
 while IFS= read -r token; do
