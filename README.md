@@ -28,6 +28,7 @@ agents/                  # Agent definitions (AGENT.md / AGENT.claude.md)
 skills/                  # Skill documentation (SKILL.md files)
 ├── code-formatter-skill/
 ├── conventional-commit/
+├── naming-hygiene/      # bundles its check script
 ├── template-skill/
 ├── text-analysis-skill/
 └── README.md
@@ -43,6 +44,13 @@ Skills are documented capabilities that define specific tasks AI assistants can 
 1. **Text Analysis Skill** - Analyze text for word count, sentiment, keywords, and readability
 2. **Code Formatter Skill** - Format and beautify code (JSON, JavaScript, etc.)
 3. **Template Skill** - Starter template for creating new skills
+4. **[Naming Hygiene](skills/naming-hygiene/SKILL.md)** - Reject orphaned `Of`/`For` identifiers (`handlerFor`, `forRequest`) while keeping complete names like `HandlerForRequest`; bundles a script that checks the current diff
+
+   ```bash
+   npx skills add ericbdev/ai --skill naming-hygiene
+   ```
+
+   Add `-g` to install it globally, for use across all your projects.
 
 See [Skills Documentation](skills/README.md) for complete details.
 
