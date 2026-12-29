@@ -31,6 +31,7 @@ skills/                  # Skill documentation (SKILL.md files)
 ├── naming-hygiene/      # general and per-language conventions, plus a check script
 ├── template-skill/
 ├── text-analysis-skill/
+├── tla-runbook/         # finds order-of-events bugs in a design, with checked models
 └── README.md
 python-starter/          # base for any Python project: copy it, rename it, build on it
 ```
@@ -51,6 +52,12 @@ Skills are documented capabilities that define specific tasks AI assistants can 
    ```
 
    Add `-g` to install it globally, for use across all your projects.
+
+5. **[TLA+ Runbook](skills/tla-runbook/SKILL.md)** - Finds the crash before you build it: when to model a queue, a retry or a paid call, how to do it, and two [models](skills/tla-runbook/models/) to copy, with a script that checks them
+
+   ```bash
+   npx skills add ericbdev/ai --skill tla-runbook
+   ```
 
 See [Skills Documentation](skills/README.md) for complete details.
 
@@ -115,7 +122,7 @@ This repository follows these standards:
 
 ### Prerequisites
 
-The agent and skill files are markdown and need no build tools. [`python-starter/`](python-starter/README.md) is a Python project with its own toolchain (uv, ruff, ty, pytest); CI checks it in `.github/workflows/python-starter.yml`.
+The agent and skill files are markdown and need no build tools. [`python-starter/`](python-starter/README.md) is a Python project with its own toolchain (uv, ruff, ty, pytest); CI checks it in `.github/workflows/python-starter.yml`. The models in [`skills/tla-runbook/`](skills/tla-runbook/references/checker.md) need Java to check; CI runs them in `.github/workflows/tla-runbook.yml`.
 
 ### Testing Documentation
 

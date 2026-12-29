@@ -49,6 +49,19 @@ See [template-skill/SKILL.md](./template-skill/SKILL.md) for the scaffold struct
 
 **Purpose**: Provides a complete example following the GitHub Copilot skills standard with all recommended sections.
 
+### 4. TLA+ Runbook
+
+Checks a design for order-of-events bugs before it is built: a crash between two writes, a message delivered twice, a worker that wakes up late, a paid call sent again.
+
+See [tla-runbook/SKILL.md](./tla-runbook/SKILL.md) for when to use it, the principles, the procedure and the rule sheet.
+
+**Trigger**: Use when a change adds a queue, a lease, a lock, a retry, a second writer or a paid or irreversible call.
+
+**Includes:**
+- Two TLA+ models to copy: a queued job and a paid call
+- A script that checks every model, and that each broken design still breaks the right rule
+- How to choose between TLA+, Quint, fast-check and Hypothesis
+
 ### Project skills in python-starter
 
 [python-starter](../python-starter/README.md) ships three skills in `.agents/skills/` that travel with a new project and that Claude Code, Codex and Copilot all load: `new-context` (add a bounded context), `record-decision` (write an ADR) and `adversarial-review` (review in verified rounds). Promote one here when a second project needs it.
