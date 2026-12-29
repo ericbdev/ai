@@ -39,17 +39,17 @@ Each one is a claim about the system that a model can test.
 
 Work through this before writing the feature. Steps 1 to 4 need no TLA+ and are worth doing even if you stop there.
 
-1. **Name the shared things.** List each stored record, queue and outside service, and every process that touches it. Record steps 1 to 4 in the [rule sheet](#rule-sheet), in the feature's spec.
-2. **Write the rules in plain English:** what must never happen, and what must eventually happen. Ask someone who knows the product to confirm them, because a wrong rule passes quietly.
-3. **List the steps.** One step is one write or one outside call. If a process can die between two actions, they are two steps.
-4. **Add the failures as steps:** a crash, a duplicate message, a timeout that fires while the worker is still running, and an outside call with no answer.
-5. **Write the smallest model.** Start from the closer pattern: [a queued job](references/queued-job.md) or [a paid call](references/paid-call.md). Copy `JobQueue.tla` or `PaidCall.tla`; `PaidCallBroken.tla` is wrong on purpose, and is there only to show that rules can fail. Two workers, one job and two or three attempts are usually enough. Leave out data that no rule mentions. To use something other than TLA+, or to check TypeScript or Python code directly, read [choosing a tool](references/choosing-a-tool.md).
-6. **Prove the model can fail.** Add a rule you know is false, such as "no job is ever done". If TLC doesn't break it, the model never gets that far.
-7. **Check the design you were going to build.** Run it with the [checker](references/checker.md), and retell the failing sequence as a story. Decide whether the design is wrong or the model is.
-8. **Fix the design and check again.** Then break the fix on purpose, and confirm the right rule fails, by name. A model TLC can't parse or evaluate has shown nothing: repair it and run it again.
+1. **Name the shared things.** List each stored record, queue and outside service, and every process that touches it. Keep the [rule sheet](#rule-sheet) in the feature's spec, and fill it in as you go.
+2. **Write the rules in plain English:** what must never happen, and what must eventually happen. Ask someone who knows the product to confirm them, because a wrong rule passes quietly. If nobody can, list each one as assumed and say so in your report.
+3. **List the steps.** One step is one write or one outside call. If a process can die between two actions, they are two steps. Writes in one database transaction are one step.
+4. **Add the failures as steps:** a crash, a duplicate message, a timeout that fires while the worker is still running, two runs of a scheduled job at once, and an outside call with no answer.
+5. **Write the smallest model.** Start from the closer pattern: [a queued job](references/queued-job.md) or [a paid call](references/paid-call.md). Copy `JobQueue.tla` or `PaidCall.tla`; `PaidCallBroken.tla` is wrong on purpose, and is there only to show that rules can fail. If neither is close, write your own and borrow their switches: a TRUE/FALSE constant per fix, so one file checks the design before and after. Use two of whatever competes and one of what they compete for, then add one more of each to the passing design. Leave out data that no rule mentions. To use something other than TLA+, or to check TypeScript or Python code directly, read [choosing a tool](references/choosing-a-tool.md).
+6. **Prove the model can fail.** Add a rule you know is false, such as "no job is ever done". If TLC doesn't break it, the model never gets that far. Add one for each risky order too, such as "two workers never hold the job at once": a model that can't reach a race passes without testing it.
+7. **Check the design you were going to build.** Where the plan leaves something open, model the reading its author most likely meant, give the other its own case, and report the question. Run it with the [checker](references/checker.md), and retell the failing sequence as a story. Decide whether the design is wrong or the model is.
+8. **Fix the design and check again.** Then break the fix on purpose, and confirm the right rule fails, by name. A model TLC can't parse or evaluate has shown nothing: repair it and run it again. TLC stops at the first rule that breaks, so give a rule hidden behind another its own settings file.
 9. **Record what you learned.** Put the rules, the failing sequence and the limits you checked in the decision record, and turn each failing sequence into a test of the real code.
 
-The design is ready to build when every rule passes, each rule has been seen to fail at least once, and someone else can explain each rule from its English version. Report the sizes you checked with the result: passing with two workers is strong evidence, not proof, for twenty.
+The design is ready to build when every rule passes, each rule has been seen to fail at least once (a type check such as `TypeOK` is exempt), and someone else can explain each rule from its English version. Report the sizes you checked with the result: passing with two workers is strong evidence, not proof, for twenty.
 
 ## Rule sheet
 
@@ -70,9 +70,12 @@ The design is ready to build when every rule passes, each rule has been seen to 
 - [ ] Crash between any two steps
 - [ ] Message delivered twice
 - [ ] Timeout while the worker is still running
+- [ ] Two runs of a scheduled job at once
 - [ ] Outside call with no answer
 
 **Assumptions:** what must keep running for "eventually" to hold
+
+**Not confirmed:** rules and product decisions nobody has agreed to yet
 
 **Checked with:** number of workers, jobs and attempts, and the TLC version
 

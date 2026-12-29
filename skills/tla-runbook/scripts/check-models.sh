@@ -68,9 +68,12 @@ problem_with() {
     0) found=pass ;;
     12) found="$(sed -n 's/^Error: Invariant \(.*\) is violated.*/\1/p' "$log" | head -n 1)" ;;
     13)
-      # TLC does not say which PROPERTY broke, so the file must list only that one.
+      # TLC names a broken step rule, [][...]_vars, but no other PROPERTY. For those the
+      # file must list only the one that breaks.
       found="$(rules_of '^PROPERT' "$config")"
-      if ! grep -q '^Error: Temporal properties were violated' "$log"; then
+      if grep -q '^Error: Action property .* is violated' "$log"; then
+        found="$(sed -n 's/^Error: Action property \(.*\) is violated.*/\1/p' "$log" | head -n 1)"
+      elif ! grep -q '^Error: Temporal properties were violated' "$log"; then
         found=""
       elif [ "$(wc -l <<<"$found")" -ne 1 ]; then
         echo "a PROPERTY broke and TLC does not name it: list only one PROPERTY"

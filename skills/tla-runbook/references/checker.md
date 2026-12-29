@@ -22,28 +22,44 @@ TLC runs from the folder you pass, so keep each module beside its settings. Name
 
 Give a case that should break a "must eventually happen" rule only that one `PROPERTY`, because TLC doesn't say which one broke.
 
+A settings file sets each constant with `=`, and swaps a definition for another with `<-`, as [uncharged](../models/PaidCallBroken.uncharged.cfg) does. `CHECK_DEADLOCK FALSE` tells TLC that having no step left is a normal ending.
+
 A case fails when TLC can't parse or evaluate it, when a different rule breaks, or when it passes without checking any rule.
 
-To read a full failing sequence, run one case by hand:
+To read a full failing sequence, run one case by hand from the folder that holds it. TLC writes its working files to `-metadir`:
 
 ```bash
-java -cp tla2tools.jar tlc2.TLC -config JobQueue.unfenced.cfg JobQueue.tla
+java -cp ~/.cache/tla-runbook/tla2tools-1.7.4.jar tlc2.TLC -metadir "$(mktemp -d)" \
+  -config JobQueue.unfenced.cfg JobQueue.tla
 ```
 
 ## Read the answer
 
-A failure is a story: read the states in order and say what each process did.
+A failure is a story: read the states in order and say what each process did. Follow the variables the broken rule mentions. An "eventually" sequence isn't always the shortest, so skip steps that don't touch them.
 
 | Exit code | What TLC found | What to do |
 | --- | --- | --- |
 | 0 | No rule broke | Check that the rules can fail before you believe it |
 | 11 | A state with no next step | If that is a normal ending, set `CHECK_DEADLOCK FALSE`; if not, something is stuck |
 | 12 | A "must never happen" rule broke | Read the last step first: that is the write to protect |
-| 13 | A "must eventually happen" rule broke | Look for "Stuttering" at the end: the system stopped there for good |
+| 13 | A `PROPERTY` broke | For an "eventually" rule, look for "Stuttering" at the end, where the system stopped for good, or "Back to state", where it goes round forever. A rule about steps, `[][...]_vars`, is named in the message: read the last step |
 | 75 | TLC could not evaluate a step | Often a step that forgets to say what happens to one variable |
 | 150 | The file does not parse | Fix the syntax at the line it names |
 
-If a check runs too long, first use fewer workers and attempts, then remove detail that no rule mentions.
+Any other code means TLC itself failed, often because it ran out of memory: read the end of its output.
+
+If a check runs too long or out of memory, use fewer workers and attempts, then remove detail that no rule mentions. If only the "eventually" rules are slow, read the next section first.
+
+## Check that work finishes
+
+A process that may crash without limit can crash forever, so no "eventually" rule passes. Put a limit on it, as the two models do: `JobQueue` caps attempts, and `PaidCall` only moves its record forward.
+
+- Promise weak fairness (`WF_vars`) for each step that must happen, and nothing for crashes or duplicates. Strong fairness (`SF_vars`) is far slower to check, so reach for a limit first.
+- When a limit would hide a "never" bug, use two passing cases: one with no limit and only the "never" rules, and one with a small limit on crashes and duplicates and every rule.
+
+## Remember what happened
+
+Some rules are about the past, such as "a job never gets two results". Add a variable that only counts or records, like `results` in `JobQueue` and `sent` in `PaidCall`, and write the rule over it. The real system doesn't need to store it.
 
 ## Keep the model true
 

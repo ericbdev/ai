@@ -18,6 +18,7 @@ Small == n <= 2
 Tiny == n <= 1
 Ends == <>(n = 2)
 Escapes == <>(n = 3)
+Stays == [][n = 0]_n
 ===='
 
 # expect <name> <exit code> <text the output must hold> <settings file>
@@ -44,6 +45,10 @@ expect "the invariant that breaks" 0 "ok   Counter.case: Tiny" '\* Expect: Tiny
 INVARIANTS Small Tiny'
 expect "the property that breaks" 0 "ok   Counter.case: Escapes" '\* Expect: Escapes
 PROPERTY Escapes'
+expect "the step rule that breaks, named among others" 0 "ok   Counter.case: Stays" '\* Expect: Stays
+PROPERTIES Ends Stays'
+expect "another step rule than expected" 1 "expected Ends, found Stays" '\* Expect: Ends
+PROPERTIES Ends Stays'
 expect "a property on its own line, with a comment" 0 "ok   Counter.case: Escapes" '\* Expect: Escapes
 PROPERTY \* never happens
   Escapes'
