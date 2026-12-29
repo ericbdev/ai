@@ -50,7 +50,7 @@ If a check runs too long, first use fewer workers and attempts, then remove deta
 A model checks the design, not the code, so the two need something to hold them together.
 
 - **Tests:** replay each failing sequence against the real code with in-memory fakes, and name the test after the rule it protects.
-- **Continuous integration:** run the script when a model changes, or when the code it describes does.
+- **Continuous integration:** copy [tla-models.yml](../assets/tla-models.yml) into the project that holds your models, so the script runs when a model changes, or when the code it describes does.
 - **Expected failures:** keep the settings that should fail, so the check notices when a rule stops working.
 - **Decision record:** link the model from the decision it supports, and list the limits you checked.
 - **Code review:** when a change adds a write, a retry or a state to a modelled feature, the model changes in the same pull request.

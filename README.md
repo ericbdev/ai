@@ -122,7 +122,7 @@ This repository follows these standards:
 
 ### Prerequisites
 
-The agent and skill files are markdown and need no build tools. [`python-starter/`](python-starter/README.md) is a Python project with its own toolchain (uv, ruff, ty, pytest); CI checks it in `.github/workflows/python-starter.yml`. The models in [`skills/tla-runbook/`](skills/tla-runbook/references/checker.md) need Java to check; CI runs them in `.github/workflows/tla-runbook.yml`.
+The agent and skill files are markdown and need no build tools. [`python-starter/`](python-starter/README.md) is a Python project with its own toolchain (uv, ruff, ty, pytest); CI checks it in `.github/workflows/python-starter.yml`. The models in [`skills/tla-runbook/`](skills/tla-runbook/references/checker.md) need Java, and are checked by hand with its script.
 
 ### Testing Documentation
 

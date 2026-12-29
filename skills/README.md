@@ -60,6 +60,7 @@ See [tla-runbook/SKILL.md](./tla-runbook/SKILL.md) for when to use it, the princ
 **Includes:**
 - Two TLA+ models to copy: a queued job and a paid call
 - A script that checks every model, and that each broken design still breaks the right rule
+- A GitHub Actions workflow to copy into a project that has models
 - How to choose between TLA+, Quint, fast-check and Hypothesis
 
 ### Project skills in python-starter

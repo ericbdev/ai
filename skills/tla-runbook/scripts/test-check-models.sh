@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Tests skills/tla-runbook/scripts/check-models.sh on small models it must accept or refuse.
+# Tests check-models.sh on small models it must accept or refuse. Run it after changing that script.
 set -euo pipefail
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-check="$root/skills/tla-runbook/scripts/check-models.sh"
+check="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-models.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 failures=0
