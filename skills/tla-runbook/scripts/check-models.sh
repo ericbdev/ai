@@ -71,7 +71,8 @@ for config in "${configs[@]}"; do
     continue
   fi
   code=0
-  java -XX:+UseParallelGC -cp "$jar" tlc2.TLC -metadir "$work/$case_name" \
+  # TLC unpacks its standard modules into the temp folder; a shared one breaks parallel runs.
+  java -XX:+UseParallelGC -Djava.io.tmpdir="$work" -cp "$jar" tlc2.TLC -metadir "$work/$case_name" \
     -config "$config" "$module.tla" >"$work/log" 2>&1 || code=$?
   found="$(found_in "$code" "$work/log" "$config")"
   if [ "$found" = "$expected" ]; then
