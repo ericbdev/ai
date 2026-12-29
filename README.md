@@ -44,7 +44,7 @@ Skills are documented capabilities that define specific tasks AI assistants can 
 1. **Text Analysis Skill** - Analyze text for word count, sentiment, keywords, and readability
 2. **Code Formatter Skill** - Format and beautify code (JSON, JavaScript, etc.)
 3. **Template Skill** - Starter template for creating new skills
-4. **[Naming Hygiene](skills/naming-hygiene/SKILL.md)** - Naming conventions by language, each loaded only when needed: [Terraform](skills/naming-hygiene/references/terraform.md), from AWS and Google best practices, and [`Of`/`For` names in code](skills/naming-hygiene/references/programming.md) (`HandlerForRequest`, not `handlerFor`), with a script that checks the current diff
+4. **[Naming Hygiene](skills/naming-hygiene/SKILL.md)** - Naming conventions by language, each loaded only when needed: [Terraform](skills/naming-hygiene/references/terraform.md), from AWS and Google best practices, and [`Of`/`For` names in code](skills/naming-hygiene/references/general.md) (`HandlerForRequest`, not `handlerFor`), with a script that checks the current diff
 
    ```bash
    npx skills add ericbdev/ai --skill naming-hygiene

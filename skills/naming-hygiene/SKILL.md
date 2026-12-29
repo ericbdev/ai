@@ -10,7 +10,7 @@ description: Naming conventions by language, covering Terraform (AWS and Google 
    | Files | Read |
    | --- | --- |
    | `.tf`, `.tfvars` | [references/terraform.md](references/terraform.md) |
-   | `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.py`, `.sql` | [references/programming.md](references/programming.md) |
+   | `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.py`, `.sql` | [references/general.md](references/general.md) |
 
 2. **Name to that convention.** Two kinds of name stay as they are: those someone else defines (a library's API, a provider's arguments, an external schema), and existing names outside the task. Where the repository already follows a different convention, match the repository.
 3. **Rename completely.** Change the definition and every use together, so only the new name remains.

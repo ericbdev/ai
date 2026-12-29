@@ -1,4 +1,4 @@
-# Programming languages: complete `Of`/`For` names
+# General: complete `Of`/`For` names
 
 A **complete** name carries both sides of its preposition: the role before `Of`/`For` and the object after it, as in `HandlerForRequest` or `config_for_tenant`. An **orphan** has lost a side, or fills it with a placeholder.
 
