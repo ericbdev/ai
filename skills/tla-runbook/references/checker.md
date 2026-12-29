@@ -52,7 +52,7 @@ If a check runs too long or out of memory, use fewer workers and attempts, then 
 
 ## Check that work finishes
 
-A process that may crash without limit can crash forever, so no "eventually" rule passes. Put a limit on it, as the two models do: `JobQueue` caps attempts, and `PaidCall` only moves its record forward.
+A process that may crash without limit can crash forever, so no "eventually" rule passes. Put a limit on it, as the models do: `JobQueue` caps attempts, `PaidCall` only moves its record forward, and `SharedBudget` never restarts a caller and loses one answer.
 
 - Promise weak fairness (`WF_vars`) for each step that must happen, and nothing for crashes or duplicates. Strong fairness (`SF_vars`) is far slower to check, so reach for a limit first.
 - When a limit would hide a "never" bug, use two passing cases: one with no limit and only the "never" rules, and one with a small limit on crashes and duplicates and every rule.

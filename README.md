@@ -53,7 +53,7 @@ Skills are documented capabilities that define specific tasks AI assistants can 
 
    Add `-g` to install it globally, for use across all your projects.
 
-5. **[TLA+ Runbook](skills/tla-runbook/SKILL.md)** - Finds the crash before you build it: when to model a queue, a retry or a paid call, how to do it, and two [models](skills/tla-runbook/models/) to copy, with a script that checks them
+5. **[TLA+ Runbook](skills/tla-runbook/SKILL.md)** - Finds the crash before you build it: when to model a queue, a retry, a paid call or a shared budget, how to do it, and three [models](skills/tla-runbook/models/) to copy, with a script that checks them
 
    ```bash
    npx skills add ericbdev/ai --skill tla-runbook

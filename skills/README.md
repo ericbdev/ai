@@ -58,7 +58,7 @@ See [tla-runbook/SKILL.md](./tla-runbook/SKILL.md) for when to use it, the princ
 **Trigger**: Use when a change adds a queue, a lease, a lock, a retry, a second writer or a paid or irreversible call.
 
 **Includes:**
-- Two TLA+ models to copy: a queued job and a paid call
+- Three TLA+ models to copy: a queued job, a paid call and a shared budget
 - A script that checks every model, and that each broken design still breaks the right rule
 - A GitHub Actions workflow to copy into a project that has models
 - How to choose between TLA+, Quint, fast-check and Hypothesis
