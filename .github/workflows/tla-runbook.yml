@@ -2,10 +2,10 @@ name: tla-runbook
 
 on:
   pull_request:
-    paths: ["skills/tla-runbook/**", ".github/workflows/tla-runbook.yml"]
+    paths: ["skills/tla-runbook/**", ".github/scripts/test-check-models.sh", ".github/workflows/tla-runbook.yml"]
   push:
     branches: [main]
-    paths: ["skills/tla-runbook/**", ".github/workflows/tla-runbook.yml"]
+    paths: ["skills/tla-runbook/**", ".github/scripts/test-check-models.sh", ".github/workflows/tla-runbook.yml"]
 
 permissions:
   contents: read
@@ -19,4 +19,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # The script checks the cached file's checksum, so a bad cache is downloaded again.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/tla-runbook
+          key: tla2tools-${{ hashFiles('skills/tla-runbook/scripts/check-models.sh') }}
       - run: skills/tla-runbook/scripts/check-models.sh
+      - run: .github/scripts/test-check-models.sh

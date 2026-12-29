@@ -13,7 +13,7 @@ scripts/check-models.sh path/to/models
 
 The first run downloads TLA+ tools 1.7.4 and checks the file's checksum. Set `TLA2TOOLS_JAR` to use your own copy.
 
-Name each settings file `<Module>.<case>.cfg`, and say what it expects on a line of its own:
+TLC runs from the folder you pass, so keep each module beside its settings. Name each settings file `<Module>.<case>.cfg`, and say what it expects on a line of its own:
 
 ```text
 \* Expect: pass
@@ -21,6 +21,8 @@ Name each settings file `<Module>.<case>.cfg`, and say what it expects on a line
 ```
 
 Give a case that should break a "must eventually happen" rule only that one `PROPERTY`, because TLC doesn't say which one broke.
+
+A case fails when TLC can't parse or evaluate it, when a different rule breaks, or when it passes without checking any rule.
 
 To read a full failing sequence, run one case by hand:
 
