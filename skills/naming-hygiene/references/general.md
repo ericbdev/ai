@@ -1,4 +1,4 @@
-# General: complete `Of`/`For` names
+# General: complete names
 
 A **complete** name carries both sides of its preposition: the role before `Of`/`For` and the object after it, as in `HandlerForRequest` or `config_for_tenant`. An **orphan** has lost a side, or fills it with a placeholder.
 
@@ -11,6 +11,7 @@ Name the missing side, or name the thing directly:
 | `handlerFor` | the object | `requestHandler`, `HandlerForRequest` |
 | `ownerOf` (a value) | the object | `ownerId` |
 | `forRequest` | the role | `requestContext`, `buildRequest` |
+| `subnet_for` (a Terraform label) | the object | `database_subnet`, `subnet_for_database` |
 | `thingOf`, `item_for` | a real noun | `orderItem`, `webhook_payload` |
 
 Renames that drop a type or parameter suffix are where orphans usually appear: `handlerForRequest` cut to `handlerFor`.
@@ -28,6 +29,6 @@ Run the bundled script from inside the repository being checked, where `<skill-d
 bash <skill-dir>/scripts/check-orphan-prepositions.sh
 ```
 
-It covers uncommitted changes. For committed work, pass a base ref: `"$(git merge-base HEAD origin/main)"`.
+It reads uncommitted changes in TypeScript, JavaScript, Python, SQL and Terraform block labels. Review names anywhere else, including Terraform `locals`, by eye. For committed work, pass a base ref: `"$(git merge-base HEAD origin/main)"`.
 
 The diff is done when the check exits 0. Exit 1 lists the orphans to complete. Exit 2 means nothing was checked, so fix the cause and run it again. The check reads one line at a time and can flag a member function it doesn't recognize; allowlist that name.

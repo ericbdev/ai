@@ -1,5 +1,7 @@
 # Terraform
 
+These rules add to [general.md](general.md).
+
 Where [AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/structure.html) and [Google](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure) give naming guidance they agree, so one convention serves both clouds.
 
 ## Block labels

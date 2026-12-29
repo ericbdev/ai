@@ -17,21 +17,26 @@ if ! git rev-parse --quiet --verify "$BASE_REF^{tree}" >/dev/null; then
   exit 2
 fi
 
-# Lines added since the base ref (leading '+' stripped)
-changed_lines() {
-  git diff --no-ext-diff --no-color --unified=0 "$BASE_REF" -- "${CODE_FILES[@]}" \
+# Lines added since the base ref (leading '+' stripped), plus every line of new
+# files that git doesn't track yet. Takes the file patterns to look in.
+collect_added_lines() {
+  git diff --no-ext-diff --no-color --unified=0 "$BASE_REF" -- "$@" \
     | grep -E '^\+[^+]' \
     | sed 's/^+//' || true
-}
-
-# Every line of new files that git doesn't track yet
-untracked_lines() {
-  git ls-files -z --others --exclude-standard -- "${CODE_FILES[@]}" \
+  git ls-files -z --others --exclude-standard -- "$@" \
     | xargs -0 grep -h -- '' /dev/null || true
 }
 
+# Terraform: only the lines that name a block. Arguments such as for_each or
+# wait_for belong to Terraform and its providers.
+collect_terraform_labels() {
+  collect_added_lines '*.tf' \
+    | grep -E '^\s*(resource|data|module|variable|output)\s+"' || true
+}
+
 # Collect added code lines only (skip whole-line comments)
-added_lines="$({ changed_lines; untracked_lines; } | grep -vE '^\s*(#|//|/\*|\*|--)' || true)"
+added_lines="$({ collect_added_lines "${CODE_FILES[@]}"; collect_terraform_labels; } \
+  | grep -vE '^\s*(#|//|/\*|\*|--)' || true)"
 
 if [[ -z "$added_lines" ]]; then
   exit 0
